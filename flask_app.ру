@@ -1,0 +1,36 @@
+from flask import Flask, send_file
+import io
+
+app = Flask(__name__)
+
+CONFIG = """
+[Interface]
+PrivateKey = aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890=
+Address = 10.0.0.2/32
+DNS = 1.1.1.1
+
+[Peer]
+PublicKey = YjKqLmNoPqRsTuVwXyZ1234567890AbCdEfGhIjKlMnOp=
+AllowedIPs = 0.0.0.0/0
+Endpoint = your-server-ip:51820
+"""
+
+@app.route('/')
+def index():
+    return '''
+    <h1>🔐 Nexus VPN</h1>
+    <p>Нажми кнопку, чтобы скачать конфиг</p>
+    <a href="/download">Скачать конфиг</a>
+    '''
+
+@app.route('/download')
+def download():
+    return send_file(
+        io.BytesIO(CONFIG.encode()),
+        mimetype='text/plain',
+        as_attachment=True,
+        download_name='nexus_vpn.conf'
+    )
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
